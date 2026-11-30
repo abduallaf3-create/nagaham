@@ -1098,3 +1098,44 @@ body.ios [data-nav="dl"], body.ios [data-dlall], body.ios .col-mine { display: n
 
 /* while you're in another app, the endless little animations (glow, breathing cover, pulsing play button…) hold still */
 body.idle *, body.idle *::before, body.idle *::after { animation-play-state: paused !important; }
+
+
+/* ---- lyrics view: the cover floats in 3D on the left, the words on the right, and the player rests ---- */
+.fcap { display: none; }
+#full.lyr .fwrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto auto; align-content: center; column-gap: 5vw; row-gap: 0; padding: 6vh 6vw 14vh; perspective: 1400px; }
+#full.lyr .fart { display: block !important; grid-column: 1; grid-row: 1; justify-self: end; align-self: end; width: min(34vw, 52vh);
+  transform: perspective(1200px) rotateY(18deg) rotateX(3deg); transform-origin: 70% 50%;
+  box-shadow: -30px 40px 90px rgba(0,0,0,.65), 0 0 70px color-mix(in srgb, var(--accent) 30%, transparent);
+  animation: lyrFloat 7s ease-in-out infinite; }
+#full.lyr.paused .fart { animation-play-state: paused; }
+@keyframes lyrFloat { 0%,100% { transform: perspective(1200px) rotateY(18deg) rotateX(3deg) translateY(0); } 50% { transform: perspective(1200px) rotateY(14deg) rotateX(1deg) translateY(-10px); } }
+#full.lyr .fcap { display: block; grid-column: 1; grid-row: 2; justify-self: end; width: min(34vw, 52vh); text-align: center; margin-top: 18px; font-size: 14px; font-weight: 700; opacity: .8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: perspective(1200px) rotateY(18deg); transform-origin: 70% 50%; }
+#full.lyr .flyrics { grid-column: 2; grid-row: 1 / 3; justify-self: start; align-self: center; width: min(46vw, 720px); height: min(72vh, 680px); }
+#full.lyr .lyr-lines { mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+#full.lyr .lyr-lines p { text-align: center; font-size: clamp(22px, 2.5vw, 40px); padding: 12px 10px; color: rgba(255,255,255,.45); filter: blur(2.2px); opacity: .7;
+  transition: color .5s ease, opacity .5s, filter .5s, font-size .5s; }
+#full.lyr .lyr-lines p.past { color: rgba(255,255,255,.45); filter: blur(2.2px); opacity: .6; }
+#full.lyr .lyr-lines p:hover { filter: none; opacity: 1; }
+#full.lyr .lyr-lines p.on { filter: drop-shadow(0 0 22px rgba(255,255,255,.25)); opacity: 1; font-size: clamp(26px, 3vw, 48px); }
+#full.lyr .lyr-head, #full.lyr .lyr-plain { text-align: center; }
+/* the player: a slim glass bar at the bottom that fades away while you read */
+#full.lyr .finfo { position: absolute; left: 50%; bottom: 3.5vh; transform: translateX(-50%); width: min(760px, 88vw); max-width: none; padding: 10px 22px 12px; border-radius: 22px;
+  background: rgba(0,0,0,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: opacity .6s ease, transform .6s ease; }
+#full.lyr .finfo .fkind, #full.lyr .finfo h1, #full.lyr .finfo .fartist, #full.lyr .finfo .fnext, #full.lyr .finfo .fup { display: none; }
+#full.lyr .finfo .seek { margin-top: 0; }
+#full.lyr .finfo .fctrls { justify-content: center; margin-top: 8px; gap: 14px; }
+#full.lyr .finfo .fctrls .pp { width: 54px; height: 54px; }
+#full.lyr .ftop, #full.lyr .lyr-sync { transition: opacity .6s ease; }
+#full.lyr.rest .finfo { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+#full.lyr.rest .ftop, #full.lyr.rest .lyr-sync { opacity: 0; pointer-events: none; }
+#full.lyr.rest { cursor: none; }
+#full.lyr.rest .fwrap { padding-bottom: 6vh; }
+#full.lyr .fwrap { transition: padding .6s ease; }
+@media (max-width: 980px) {
+  #full.lyr .fwrap { grid-template-columns: 1fr; padding: 70px 5vw 16vh; }
+  #full.lyr .fart, #full.lyr .fcap { display: none !important; }
+  #full.lyr .flyrics { grid-column: 1; grid-row: 1; justify-self: center; width: 100%; height: 70vh; }
+}
+body.lite #full.lyr .fart { animation: none; }
+body.lite #full.lyr .lyr-lines p:not(.on) { filter: none; }

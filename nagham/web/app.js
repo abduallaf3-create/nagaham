@@ -1175,6 +1175,7 @@ function renderFull() {
   $("#fArt").innerHTML = trackArt(t.id);
   $("#fKind").innerHTML = `${P.ctxInfo?.name ? "Playing from " + esc(P.ctxInfo.name) : "Now playing"} ${badge(t)}`;
   $("#fTitle").textContent = t.title;
+  $("#fCap").textContent = (t.artist ? t.artist + " - " : "") + t.title;
   $("#fArtist").textContent = t.artist;
   const liked = lib.liked.has(t.id);
   $("#fLike").innerHTML = liked ? IC.heartOn.replace('width="17" height="17"', "") : IC.heart.replace('width="17" height="17"', "");

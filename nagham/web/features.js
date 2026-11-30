@@ -92,8 +92,23 @@ function setLyrics(on) {
   if (on && P.current && LYR.id !== P.current) loadLyrics(P.current);
   if (on && $("#ytmini").classList.contains("in-full")) { showYtMini(false); renderPP(); }
   LYR.idx = -1; lyrTick();
+  lyrWake();
 }
 $("#fLyr").onclick = () => setLyrics(!LYR.on);
+/* while the lyrics show, the player rests: the controls fade out after a few seconds without the mouse moving,
+   and come back the moment it moves (or a key is pressed) */
+const REST = { timer: 0 };
+function lyrWake() {
+  const f = $("#full"); if (!f) return;
+  f.classList.remove("rest");
+  clearTimeout(REST.timer);
+  REST.timer = setTimeout(() => {
+    if (!f.classList.contains("open") || !LYR.on || f.querySelector(".fctrls:hover, .seek:hover, .ftop:hover")) return lyrWake();
+    f.classList.add("rest");
+  }, 3000);
+}
+for (const ev of ["mousemove", "pointerdown", "keydown", "wheel", "touchstart"]) $("#full").addEventListener(ev, lyrWake, { passive: true });
+addEventListener("keydown", () => { if (LYR.on) lyrWake(); });
 $("#lyrBtn").onclick = () => {
   if (!P.current) return toast("Play something first");
   if (!$("#full").classList.contains("open")) { toggleFull(true); setLyrics(true); } else setLyrics(!LYR.on);
