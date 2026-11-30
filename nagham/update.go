@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const appVersion = "4.1.5"
+const appVersion = "4.2.0"
 
 // the GitHub repository ("owner/name") that new versions are published to;
 // can also be set in Settings → About

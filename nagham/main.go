@@ -544,6 +544,7 @@ func main() {
 	mux.HandleFunc("/api/yt/prep", ypPrep)
 	mux.HandleFunc("/api/yt/find", ypFindHandler)
 	mux.HandleFunc("/api/yt/status", ypStatus)
+	mux.HandleFunc("/api/game", gameHandler)
 	mux.HandleFunc("/api/ytm/adjs", ytmAdJSHandler)
 	mux.HandleFunc("/api/yt/acct", ytAcctHandler)
 	mux.HandleFunc("/api/yt/acct/result", ytAcctResult)

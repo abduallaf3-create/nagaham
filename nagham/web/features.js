@@ -84,8 +84,24 @@ function lyrTick() {
   }
 }
 setInterval(lyrTick, 200);
+/* lyrics views: the two from before (Classic, 3D Float) and three more */
+const LYR_STYLES = [["float", "3D Float"], ["vinyl", "Vinyl"], ["spot", "Spotlight"], ["cinema", "Cinema"], ["classic", "Classic"]];
+function lyrStyle() { const s = settings.lyrStyle; return LYR_STYLES.some(([k]) => k === s) ? s : "float"; }
+function applyLyrStyle() {
+  const f = $("#full"), st = lyrStyle();
+  for (const [k] of LYR_STYLES) f.classList.toggle("ls-" + k, k === st);
+  let bar = $("#lyrStyles");
+  if (!bar) {
+    bar = document.createElement("div"); bar.id = "lyrStyles"; bar.className = "lyr-styles";
+    bar.onclick = e => { const b = e.target.closest("button[data-ls]"); if (!b) return; settings.lyrStyle = b.dataset.ls; saveUser(); applyLyrStyle(); LYR.idx = -1; lyrTick(); };
+    f.appendChild(bar);
+  }
+  bar.innerHTML = LYR_STYLES.map(([k, l]) => `<button data-ls="${k}" class="${k === st ? "on" : ""}">${l}</button>`).join("");
+}
+applyLyrStyle();
 function setLyrics(on) {
   LYR.on = on;
+  applyLyrStyle();
   $("#full").classList.toggle("lyr", on);
   for (const b of [$("#fLyr"), $("#lyrBtn")]) b?.classList.toggle("on", on);
   settings.lyricsOn = on; saveUser();
@@ -103,7 +119,7 @@ function lyrWake() {
   f.classList.remove("rest");
   clearTimeout(REST.timer);
   REST.timer = setTimeout(() => {
-    if (!f.classList.contains("open") || !LYR.on || f.querySelector(".fctrls:hover, .seek:hover, .ftop:hover")) return lyrWake();
+    if (!f.classList.contains("open") || !LYR.on || f.querySelector(".fctrls:hover, .seek:hover, .ftop:hover, .lyr-styles:hover")) return lyrWake();
     f.classList.add("rest");
   }, 3000);
 }

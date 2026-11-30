@@ -1,6 +1,11 @@
 "use strict";
 /* Nagham – "What's new": shown once after an update (the versions you skipped too), and from the menu under your name. */
 const CHANGELOG = [
+  { v: "4.2.0", items: [
+    "شاشة الكلمات صار فيها 5 أشكال تختار منها فوق: 3D Float و Vinyl (الغلاف أسطوانة تدور) و Spotlight (الكلمات كبيرة بالنص) و Cinema (سطر واحد مثل الترجمة) و Classic",
+    "الأنميشن صار له 3 مستويات: خفيف و متوسط و قوي (Settings ← Appearance & Themes ← Animations)",
+    "🎮 Game Mode: إذا اشتغلت أي لعبة، نغم يطفي كل الأنميشن لين تسكّر اللعبة",
+  ] },
   { v: "4.1.5", items: [
     "made by hoj2el ✨ — تحت في جنب التطبيق",
   ] },

@@ -1335,8 +1335,8 @@ fetch("/api/ping").catch(() => {});
   try { await loadState(true); } catch (e) { $("#view").innerHTML = `<div class="pad empty"><h2>Couldn't load your library</h2><p>${esc(e.message)}</p></div>`; return; }
   settings.recent ||= []; settings.sort ||= {}; settings.customThemes ||= []; settings.history ||= [];
   if (!settings.light3190) { settings.light3190 = true; if (!settings.perf || settings.perf === "auto") settings.perf = "on"; saveUser(); } // 3.19.0: light by default
-  if (settings.perf === "on" || (settings.perf !== "off" && settings.liteAuto)) document.body.classList.add("lite");
-  if (settings.perf === "off") document.body.classList.remove("lite");
+  { const m = perfSetting(), lite = m === "light" || (m === "auto" && settings.liteAuto), b = document.body.classList;
+    b.toggle("lite", lite); b.toggle("perf-med", !lite && (m === "medium" || m === "auto")); b.toggle("perf-strong", !lite && m === "strong"); }
   applyTheme(currentTheme());
   renderVol(); renderPP(); renderModes();
   go("home");

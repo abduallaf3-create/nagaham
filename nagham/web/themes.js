@@ -102,8 +102,10 @@ function applyTheme(th, raw) {
   r.setProperty("--accent2", th.accent2 || th.accent);
   b.toggle("grad", !!th.gradient && !!th.accent2);
   setTitleBar(themeTitleBar(th));
-  setFx(settings.effects === false || lite ? "none" : th.fx, th.fxAmount ?? 100);
-  document.body.classList.toggle("reduce-motion", settings.anim === false);
+  const gaming = document.body.classList.contains("gaming");
+  const lvl = perfLevel(), amt = th.fxAmount ?? 100;
+  setFx(settings.effects === false || lite || gaming ? "none" : th.fx, lvl === "medium" ? Math.round(amt * .6) : lvl === "strong" ? Math.min(150, Math.round(amt * 1.25)) : amt);
+  document.body.classList.toggle("reduce-motion", settings.anim === false || gaming);
   if (typeof applyLook === "function") applyLook(th);
   if (settings.dynamic) refreshDynamic();
 }
@@ -165,14 +167,27 @@ function setDynamic(on) {
 }
 if ($("#dynBtn")) $("#dynBtn").onclick = () => setDynamic(!settings.dynamic);
 
-/* ---------- performance mode ---------- */
+/* ---------- performance mode: Light / Medium / Strong animations (Auto picks for your PC) ---------- */
+// older versions saved "on" (light) and "off" (everything)
+function perfSetting() { const m = settings.perf || "light"; return m === "on" ? "light" : m === "off" ? "strong" : m; }
+// what's in use right now
+function perfLevel() {
+  const m = perfSetting();
+  if (m !== "auto") return m;
+  return document.body.classList.contains("lite") ? "light" : "medium";
+}
 function setLite(on) {
-  document.body.classList.toggle("lite", !!on);
+  const b = document.body.classList, m = perfSetting();
+  b.toggle("lite", !!on);
+  b.toggle("perf-med", !on && (m === "medium" || m === "auto"));
+  b.toggle("perf-strong", !on && m === "strong");
   fxKind = null; applyTheme(activeTheme || currentTheme());
 }
-/* instant check before the first paint: no graphics acceleration → lite mode right away */
+/* instant check before the first paint: no graphics acceleration → light right away */
 function quickPerfCheck() {
-  if (settings.perf === "off") return;
+  const m = perfSetting();
+  if (m === "light") { document.body.classList.add("lite"); return; }
+  if (m !== "auto") return;
   try {
     const gl = document.createElement("canvas").getContext("webgl");
     const d = gl && gl.getExtension("WEBGL_debug_renderer_info");
@@ -184,9 +199,9 @@ function measureFps(ms = 1200) {
   return new Promise(res => { let n = 0; const t0 = performance.now(); (function f() { n++; const dt = performance.now() - t0; if (dt < ms) requestAnimationFrame(f); else res(n * 1000 / dt); })(); });
 }
 async function detectPerf() {
-  const mode = settings.perf || "on";
-  if (mode === "on") return setLite(true);
-  if (mode === "off") return setLite(false);
+  const mode = perfSetting();
+  if (mode === "light") return setLite(true);
+  if (mode === "medium" || mode === "strong") return setLite(false);
   let soft = false;
   try {
     const gl = document.createElement("canvas").getContext("webgl");
@@ -200,6 +215,26 @@ async function detectPerf() {
   if (slow !== !!settings.liteAuto) { settings.liteAuto = slow; saveUser(); }
   setLite(slow);
 }
+
+/* ---------- game mode: a game is running → every animation stops until it closes ---------- */
+const GAME = { on: false, name: "", t: 0 };
+function gameModeOn() { return settings.gameMode !== false && /Windows/.test(navigator.userAgent) && !window.NAGHAM_MAC; }
+async function gameCheck() {
+  clearTimeout(GAME.t);
+  if (!gameModeOn()) { if (GAME.on) gameSet(false, ""); return; }
+  try { const r = await api("/api/game"); gameSet(!!r.game, r.name || ""); } catch {}
+  GAME.t = setTimeout(gameCheck, 5000);
+}
+function gameSet(on, name) {
+  if (on === GAME.on) return;
+  GAME.on = on; GAME.name = name;
+  document.body.classList.toggle("gaming", on);
+  fxKind = null; applyTheme(activeTheme || currentTheme());
+  if (on) toast("🎮 Game mode: animations off while you play" + (name && name !== "game" ? " " + name : ""));
+  else toast("Game closed: animations back on");
+  if (nav.stack[nav.idx]?.view === "themes") render(true);
+}
+setTimeout(gameCheck, 3000);
 function setPerfMode(mode) { settings.perf = mode; saveUser(); detectPerf(); }
 
 /* ---------- animated effects ---------- */
@@ -224,7 +259,13 @@ function setFx(kind, amt = 100) {
 /* the next frame of a moving background: smooth while you're using Nagham; while you're in another
    app (or Nagham is hidden) it waits instead, so the moving background costs (almost) nothing */
 const fxLive = () => !document.hidden && document.hasFocus();
-function fxNext(fn) { fxRAF = fxLive() ? requestAnimationFrame(fn) : setTimeout(fn, 500); }
+// medium draws the moving effects at 30 frames a second, strong at the screen's full rate
+let fxLast = 0;
+function fxNext(fn) {
+  if (!fxLive()) { fxRAF = setTimeout(fn, 500); return; }
+  if (!document.body.classList.contains("perf-med")) { fxRAF = requestAnimationFrame(fn); return; }
+  fxRAF = requestAnimationFrame(function step(t) { if (t - fxLast < 31) { fxRAF = requestAnimationFrame(step); return; } fxLast = t; fn(t); });
+}
 /* snow, rain, fireflies, bubbles – one light canvas engine */
 function particles(host, kind, amt) {
   const c = document.createElement("canvas"); host.appendChild(c);
@@ -327,8 +368,9 @@ const themesBody = () => `
     ${switchRow("swDyn", "Match the song", "Colours change to match the cover of whatever is playing", settings.dynamic)}
     ${switchRow("swFx", "Animated effects", "Falling petals, stars and moving light in the background", settings.effects !== false)}
     ${switchRow("swAnim", "Interface animations", "Smooth transitions, hover motion and playing effects", settings.anim !== false)}
-    <div class="set-row"><div class="lbl"><b>Performance / battery saver</b><span>Turns off glass blur and moving effects so Nagham stays smooth on older PCs. Auto switches it on when your PC needs it.${document.body.classList.contains("lite") ? " <b style='color:var(--accent)'>On right now.</b>" : ""}</span></div>
-      <div class="seg" data-perf>${[["auto", "Auto"], ["on", "On"], ["off", "Off"]].map(([v, l]) => `<button data-v="${v}" class="${(settings.perf || "on") === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    <div class="set-row"><div class="lbl"><b>Animations</b><span>Light: no glass blur or moving effects, smoothest on any PC. Medium: everything, a bit calmer. Strong: everything at full. Auto picks for your PC.${document.body.classList.contains("gaming") ? " <b style='color:var(--accent)'>Paused right now: a game is running.</b>" : ""}</span></div>
+      <div class="seg" data-perf>${[["auto", "Auto"], ["light", "Light"], ["medium", "Medium"], ["strong", "Strong"]].map(([v, l]) => `<button data-v="${v}" class="${perfSetting() === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    ${/Windows/.test(navigator.userAgent) && !window.NAGHAM_MAC ? switchRow("swGame", "🎮 Game mode", "When a game is running, every animation in Nagham stops so your game gets all the power. They come back when it closes.", settings.gameMode !== false) : ""}
   </div>
   ${typeof lookPanel === "function" ? lookPanel() : ""}
   <h2 class="sec">Ready-made <span class="hint">Click a theme to try it, then keep it or cancel</span></h2>
@@ -364,7 +406,7 @@ function useTheme(id) {
 
 $("#view").addEventListener("click", e => {
   const pf = e.target.closest("[data-perf] button");
-  if (pf) { setPerfMode(pf.dataset.v); setTimeout(() => render(true), 1700); toast({ auto: "Performance mode: automatic", on: "Performance mode on", off: "Performance mode off" }[pf.dataset.v]); return; }
+  if (pf) { setPerfMode(pf.dataset.v); setTimeout(() => render(true), 1700); toast({ auto: "Animations: automatic", light: "Animations: light", medium: "Animations: medium", strong: "Animations: strong" }[pf.dataset.v]); return; }
   const tm = e.target.closest("[data-thmenu]");
   if (tm) { e.stopPropagation(); const r = tm.getBoundingClientRect(); themeMenu(tm.dataset.thmenu, r.left - 150, r.bottom); return; }
   const card = e.target.closest("[data-theme]");
@@ -374,6 +416,7 @@ $("#view").addEventListener("click", e => {
 $("#view").addEventListener("change", e => {
   if (e.target.id === "swDyn") setDynamic(e.target.checked);
   if (e.target.id === "swAnim") { settings.anim = e.target.checked; saveUser(); document.body.classList.toggle("reduce-motion", !settings.anim); }
+  if (e.target.id === "swGame") { settings.gameMode = e.target.checked; saveUser(); gameCheck(); toast(settings.gameMode ? "Game mode on" : "Game mode off"); }
   if (e.target.id === "swFx") { settings.effects = e.target.checked; saveUser(); fxKind = null; applyTheme(currentTheme()); }
 });
 

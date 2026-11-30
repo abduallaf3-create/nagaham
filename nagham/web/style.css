@@ -1100,45 +1100,89 @@ body.ios [data-nav="dl"], body.ios [data-dlall], body.ios .col-mine { display: n
 body.idle *, body.idle *::before, body.idle *::after { animation-play-state: paused !important; }
 
 
-/* ---- lyrics view: the cover floats in 3D on the left, the words on the right, and the player rests ---- */
-.fcap { display: none; }
-#full.lyr .fwrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto auto; align-content: center; column-gap: 5vw; row-gap: 0; padding: 6vh 6vw 14vh; perspective: 1400px; }
-#full.lyr .fart { display: block !important; grid-column: 1; grid-row: 1; justify-self: end; align-self: end; width: min(34vw, 52vh);
-  transform: perspective(1200px) rotateY(18deg) rotateX(3deg); transform-origin: 70% 50%;
-  box-shadow: -30px 40px 90px rgba(0,0,0,.65), 0 0 70px color-mix(in srgb, var(--accent) 30%, transparent);
-  animation: lyrFloat 7s ease-in-out infinite; }
-#full.lyr.paused .fart { animation-play-state: paused; }
-@keyframes lyrFloat { 0%,100% { transform: perspective(1200px) rotateY(18deg) rotateX(3deg) translateY(0); } 50% { transform: perspective(1200px) rotateY(14deg) rotateX(1deg) translateY(-10px); } }
-#full.lyr .fcap { display: block; grid-column: 1; grid-row: 2; justify-self: end; width: min(34vw, 52vh); text-align: center; margin-top: 18px; font-size: 14px; font-weight: 700; opacity: .8;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: perspective(1200px) rotateY(18deg); transform-origin: 70% 50%; }
-#full.lyr .flyrics { grid-column: 2; grid-row: 1 / 3; justify-self: start; align-self: center; width: min(46vw, 720px); height: min(72vh, 680px); }
-#full.lyr .lyr-lines { mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
-#full.lyr .lyr-lines p { text-align: center; font-size: clamp(22px, 2.5vw, 40px); padding: 12px 10px; color: rgba(255,255,255,.45); filter: blur(2.2px); opacity: .7;
-  transition: color .5s ease, opacity .5s, filter .5s, font-size .5s; }
-#full.lyr .lyr-lines p.past { color: rgba(255,255,255,.45); filter: blur(2.2px); opacity: .6; }
-#full.lyr .lyr-lines p:hover { filter: none; opacity: 1; }
-#full.lyr .lyr-lines p.on { filter: drop-shadow(0 0 22px rgba(255,255,255,.25)); opacity: 1; font-size: clamp(26px, 3vw, 48px); }
-#full.lyr .lyr-head, #full.lyr .lyr-plain { text-align: center; }
-/* the player: a slim glass bar at the bottom that fades away while you read */
-#full.lyr .finfo { position: absolute; left: 50%; bottom: 3.5vh; transform: translateX(-50%); width: min(760px, 88vw); max-width: none; padding: 10px 22px 12px; border-radius: 22px;
+/* ---- lyrics views: Classic, 3D Float, Vinyl, Spotlight, Cinema (picked at the top of the lyrics screen) ---- */
+.fcap, .lyr-styles { display: none; }
+/* shared by every view except Classic: lines in the middle, the others soft, and the player rests in a glass bar */
+#full.lyr:not(.ls-classic) .lyr-lines { mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+#full.lyr:not(.ls-classic) .lyr-lines p { text-align: center; font-size: clamp(22px, 2.5vw, 40px); padding: 12px 10px; color: rgba(255,255,255,.45); filter: blur(2.2px); opacity: .7;
+  transition: color .5s ease, opacity .5s, filter .5s, font-size .5s, transform .5s; }
+#full.lyr:not(.ls-classic) .lyr-lines p.past { filter: blur(2.2px); opacity: .6; }
+#full.lyr:not(.ls-classic) .lyr-lines p:hover { filter: none; opacity: 1; }
+#full.lyr:not(.ls-classic) .lyr-lines p.on { filter: drop-shadow(0 0 22px rgba(255,255,255,.25)); opacity: 1; font-size: clamp(26px, 3vw, 48px); }
+#full.lyr:not(.ls-classic) .lyr-head, #full.lyr:not(.ls-classic) .lyr-plain { text-align: center; }
+#full.lyr:not(.ls-classic) .finfo { position: absolute; left: 50%; bottom: 3.5vh; transform: translateX(-50%); width: min(760px, 88vw); max-width: none; padding: 10px 22px 12px; border-radius: 22px; z-index: 2;
   background: rgba(0,0,0,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: opacity .6s ease, transform .6s ease; }
-#full.lyr .finfo .fkind, #full.lyr .finfo h1, #full.lyr .finfo .fartist, #full.lyr .finfo .fnext, #full.lyr .finfo .fup { display: none; }
-#full.lyr .finfo .seek { margin-top: 0; }
-#full.lyr .finfo .fctrls { justify-content: center; margin-top: 8px; gap: 14px; }
-#full.lyr .finfo .fctrls .pp { width: 54px; height: 54px; }
-#full.lyr .ftop, #full.lyr .lyr-sync { transition: opacity .6s ease; }
-#full.lyr.rest .finfo { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
-#full.lyr.rest .ftop, #full.lyr.rest .lyr-sync { opacity: 0; pointer-events: none; }
+#full.lyr:not(.ls-classic) .finfo .fkind, #full.lyr:not(.ls-classic) .finfo h1, #full.lyr:not(.ls-classic) .finfo .fartist, #full.lyr:not(.ls-classic) .finfo .fnext, #full.lyr:not(.ls-classic) .finfo .fup { display: none; }
+#full.lyr:not(.ls-classic) .finfo .seek { margin-top: 0; }
+#full.lyr:not(.ls-classic) .finfo .fctrls { justify-content: center; margin-top: 8px; gap: 14px; }
+#full.lyr:not(.ls-classic) .finfo .fctrls .pp { width: 54px; height: 54px; }
+#full.lyr:not(.ls-classic) .fwrap { padding: 6vh 6vw 14vh; transition: padding .6s ease; }
+#full.lyr.rest:not(.ls-classic) .fwrap { padding-bottom: 6vh; }
+#full.lyr.rest:not(.ls-classic) .finfo { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+#full.lyr .ftop, #full.lyr .lyr-sync, #full.lyr .lyr-styles { transition: opacity .6s ease; }
+#full.lyr.rest .ftop, #full.lyr.rest .lyr-sync, #full.lyr.rest .lyr-styles { opacity: 0; pointer-events: none; }
 #full.lyr.rest { cursor: none; }
-#full.lyr.rest .fwrap { padding-bottom: 6vh; }
-#full.lyr .fwrap { transition: padding .6s ease; }
+
+/* the picker */
+#full.lyr .lyr-styles { display: flex; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 30; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(0,0,0,.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.lyr-styles button { border: 0; background: none; color: rgba(255,255,255,.75); font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.lyr-styles button:hover { color: #fff; background: rgba(255,255,255,.1); }
+.lyr-styles button.on { background: #fff; color: #000; }
+
+/* 3D Float and Vinyl: the cover on the left, the words on the right */
+#full.lyr.ls-float .fwrap, #full.lyr.ls-vinyl .fwrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto auto; align-content: center; column-gap: 5vw; row-gap: 0; perspective: 1400px; }
+#full.lyr.ls-float .fart, #full.lyr.ls-vinyl .fart { display: block !important; grid-column: 1; grid-row: 1; justify-self: end; align-self: end; width: min(34vw, 52vh); }
+#full.lyr.ls-float .fcap, #full.lyr.ls-vinyl .fcap { display: block; grid-column: 1; grid-row: 2; justify-self: end; width: min(34vw, 52vh); text-align: center; margin-top: 18px; font-size: 14px; font-weight: 700; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#full.lyr.ls-float .flyrics, #full.lyr.ls-vinyl .flyrics { grid-column: 2; grid-row: 1 / 3; justify-self: start; align-self: center; width: min(46vw, 720px); height: min(72vh, 680px); }
+#full.lyr.ls-float .fart { transform: perspective(1200px) rotateY(18deg) rotateX(3deg); transform-origin: 70% 50%;
+  box-shadow: -30px 40px 90px rgba(0,0,0,.65), 0 0 70px color-mix(in srgb, var(--accent) 30%, transparent); animation: lyrFloat 7s ease-in-out infinite; }
+#full.lyr.ls-float .fcap { transform: perspective(1200px) rotateY(18deg); transform-origin: 70% 50%; }
+@keyframes lyrFloat { 0%,100% { transform: perspective(1200px) rotateY(18deg) rotateX(3deg) translateY(0); } 50% { transform: perspective(1200px) rotateY(14deg) rotateX(1deg) translateY(-10px); } }
+/* Vinyl: the cover is a record that turns while the song plays */
+#full.lyr.ls-vinyl .fart { border-radius: 50% !important; position: relative; animation: lyrSpin 14s linear infinite; box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 10px #111, 0 0 0 11px rgba(255,255,255,.08), 0 0 60px color-mix(in srgb, var(--accent) 25%, transparent); }
+#full.lyr.ls-vinyl .fart::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #0b0b10 0 4.5%, transparent 5% 30%, rgba(0,0,0,.35) 31% 32%, transparent 33%), repeating-radial-gradient(circle, rgba(0,0,0,0) 0 3px, rgba(0,0,0,.12) 3.5px 4px), linear-gradient(135deg, rgba(255,255,255,.18), transparent 40%, transparent 60%, rgba(255,255,255,.08)); }
+#full.lyr.ls-vinyl.paused .fart, #full.lyr.ls-float.paused .fart { animation-play-state: paused; }
+@keyframes lyrSpin { to { transform: rotate(360deg); } }
+/* Spotlight: only the words, big and in the middle */
+#full.lyr.ls-spot .fwrap, #full.lyr.ls-cinema .fwrap { grid-template-columns: 1fr; }
+#full.lyr.ls-spot .fart, #full.lyr.ls-cinema .fart { display: none !important; }
+#full.lyr.ls-spot .fcap { display: block; position: absolute; top: 74px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 700; opacity: .7; }
+#full.lyr.ls-spot .flyrics { justify-self: center; width: min(1000px, 90vw); height: min(76vh, 760px); }
+#full.lyr.ls-spot .lyr-lines p { font-size: clamp(26px, 3.2vw, 52px); }
+#full.lyr.ls-spot .lyr-lines p.on { font-size: clamp(32px, 4.2vw, 68px); }
+/* Cinema: one line at a time, like subtitles over the cover */
+#full.lyr.ls-cinema .fbg { filter: saturate(1.3) brightness(.85); }
+#full.lyr.ls-cinema .fcap { display: block; position: absolute; top: 74px; left: 6vw; font-size: 15px; font-weight: 800; letter-spacing: .4px; opacity: .85; }
+#full.lyr.ls-cinema .flyrics { justify-self: center; align-self: end; width: min(1200px, 92vw); height: 40vh; margin-bottom: 6vh; }
+#full.lyr.ls-cinema .lyr-lines { mask-image: none; -webkit-mask-image: none; }
+#full.lyr.ls-cinema .lyr-lines p { opacity: 0 !important; filter: none; transform: translateY(12px); font-size: clamp(30px, 4vw, 64px); text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+#full.lyr.ls-cinema .lyr-lines p.on { opacity: 1 !important; transform: none; font-size: clamp(34px, 4.6vw, 76px); }
+#full.lyr.ls-cinema .lyr-lines p.on + p { opacity: .35 !important; transform: none; font-size: clamp(20px, 2.2vw, 32px); }
 @media (max-width: 980px) {
-  #full.lyr .fwrap { grid-template-columns: 1fr; padding: 70px 5vw 16vh; }
-  #full.lyr .fart, #full.lyr .fcap { display: none !important; }
-  #full.lyr .flyrics { grid-column: 1; grid-row: 1; justify-self: center; width: 100%; height: 70vh; }
+  #full.lyr:not(.ls-classic) .fwrap { grid-template-columns: 1fr; padding: 70px 5vw 16vh; }
+  #full.lyr:not(.ls-classic) .fart, #full.lyr:not(.ls-classic) .fcap { display: none !important; }
+  #full.lyr:not(.ls-classic) .flyrics { grid-column: 1; grid-row: 1; justify-self: center; width: 100%; height: 70vh; }
+  .lyr-styles button { padding: 6px 8px; font-size: 11.5px; }
 }
 body.lite #full.lyr .fart { animation: none; }
 body.lite #full.lyr .lyr-lines p:not(.on) { filter: none; }
+
+/* ---- animation levels ---- */
+/* Strong: a bit more life everywhere */
+body.perf-strong #full:not(.paused) .fart { animation-duration: 3s; }
+body.perf-strong #full.lyr.ls-float .fart { animation-duration: 5s; }
+body.perf-strong #full.lyr:not(.ls-classic) .lyr-lines p.on { filter: drop-shadow(0 0 30px rgba(255,255,255,.4)); transform: scale(1.03); }
+body.perf-strong .tile:hover { transform: translateY(-6px) scale(1.02); }
+body.perf-strong #player .np .art { transition: box-shadow .6s ease; }
+body.perf-strong:not(.paused) #player .np .art { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); animation: npGlow 2.4s ease-in-out infinite; }
+@keyframes npGlow { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent); } }
+
+/* ---- game mode: a game is running, so nothing in Nagham moves ---- */
+body.gaming *, body.gaming *::before, body.gaming *::after { animation: none !important; transition: none !important; }
+body.gaming #fx, body.gaming #dyn, body.gaming .stars { display: none !important; }
+body.gaming .card, body.gaming #topbar, body.gaming .modal-bg, body.gaming #full.lyr .finfo { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.gaming #full .lyr-lines p { filter: none !important; }
 
 /* the maker's name, quietly at the bottom of the side bar */
 .madeby { flex: none; text-align: center; font-size: 11.5px; letter-spacing: .3px; color: var(--muted, rgba(255,255,255,.5)); opacity: .75; padding: 2px 0 4px; user-select: none; }
