@@ -555,6 +555,9 @@ func resolveTrack(src, id, cc string) (OTrack, string, error) {
 			return OTrack{ID: "au:" + id, Src: "au", Full: true, Online: true}, stream, err
 		}
 		return r.Data.norm(), stream, nil
+	case "bk": // an audiobook chapter (books.go)
+		u, err := bookChapterURL(id)
+		return OTrack{ID: "bk:" + id, Src: "bk", Full: true, Online: true}, u, err
 	}
 	return OTrack{}, "", fmt.Errorf("unknown source")
 }

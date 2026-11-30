@@ -21,7 +21,7 @@ function render(keepScroll) {
   tables = {}; sel = { key: null, ids: new Set(), last: null };
   $("#back").disabled = nav.idx <= 0;
   $("#fwd").disabled = nav.idx >= nav.stack.length - 1;
-  const navKey = { album: "library", artist: "library", songs: "library", albums: "library", artists: "library", liked: "library", playlist: "library", themes: "settings", themeEdit: "settings", oalbum: "search", oartist: "search", oartistall: "search", discover: "home", spplaylist: "library", spalbum: "search", spartist: "search", spliked: "library", spotify: "settings", ytplaylist: "library", ytliked: "library", friend: "friends" }[view] ?? view;
+  const navKey = { album: "library", artist: "library", songs: "library", albums: "library", artists: "library", liked: "library", playlist: "library", themes: "settings", themeEdit: "settings", oalbum: "search", oartist: "search", oartistall: "search", discover: "home", spplaylist: "library", spalbum: "search", spartist: "search", spliked: "library", spotify: "settings", ytplaylist: "library", ytliked: "library", friend: "friends", book: "books" }[view] ?? view;
   $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === navKey));
   const alias = { songs: ["library", "songs"], albums: ["library", "albums"], artists: ["library", "artists"], themes: ["settings", "appearance"] }[view];
   if (alias) { nav.stack[nav.idx] = { view: alias[0], arg: alias[1] }; return render(keepScroll); }
@@ -73,6 +73,7 @@ function artistLink(id) {
 function albumLink(id) {
   const t = T(id);
   if (t.spotify && t.albumId) return `<a data-go="spalbum:${esc(t.albumId.slice(5))}">${esc(t.album)}</a>`;
+  if (t.book) return `<a data-go="book:${esc(t.book)}">${esc(t.album)}</a>`;
   if (t.online) return t.albumId && /^(dz|it):/.test(t.albumId) ? `<a data-go="oalbum:${esc(t.albumId)}">${esc(t.album)}</a>` : esc(t.album || "");
   return `<a data-album="${lib.trackAlbum[id]}">${esc(t.album)}</a>`;
 }
@@ -549,7 +550,7 @@ function trackMenu(x, y) {
 function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function buildOrder(startIdx) {
   const n = P.ctx.length;
-  if (settings.shuffle) { const rest = shuffleArr([...Array(n).keys()].filter(i => i !== startIdx)); P.order = startIdx >= 0 ? [startIdx, ...rest] : rest; P.opos = 0; }
+  if (settings.shuffle && P.ctxInfo?.type !== "book") { const rest = shuffleArr([...Array(n).keys()].filter(i => i !== startIdx)); P.order = startIdx >= 0 ? [startIdx, ...rest] : rest; P.opos = 0; }
   else { P.order = [...Array(n).keys()]; P.opos = Math.max(0, startIdx); }
 }
 function playContext(ids, startIdx, ctxInfo) {
@@ -566,7 +567,7 @@ function playId(id, fromUpNext, autoplay = true, startAt = 0) {
   P.loaded = null;
   if (autoplay) {
     startEngine(id, startAt);
-    settings.history = [id, ...(settings.history || []).filter(x => x !== id)].slice(0, 50);
+    if (!t.book) settings.history = [id, ...(settings.history || []).filter(x => x !== id)].slice(0, 50);
   } else if (!isSp(id)) { E.mode = "audio"; audio.src = audioURL(id); if (startAt) audio.currentTime = startAt; P.loaded = id; }
   settings.lastId = id; settings.lastPos = startAt || 0;
   saveUser(); renderNP(); markPlaying(); renderQueue(); renderFull(); updateMediaSession(); refreshDynamic();
@@ -602,6 +603,15 @@ async function startEngine(id, startAt = 0) {
   clearTimeout(P.watch); YP.cur = null;
   const local = !t.online;
   if (E.mode === "external") { E.mode = "audio"; showYtMini(false); stopYtm(); } // not awaited: the next song must not wait for the old page
+  // an audiobook chapter: straight from the book library, no YouTube
+  if (t.src === "bk") {
+    if (E.mode === "youtube") ytStop();
+    E.mode = "audio"; showYtMini(false);
+    audio.src = audioURL(id);
+    if (startAt) audio.currentTime = startAt;
+    audio.play().catch(err => { if (err.name !== "AbortError") console.warn(err); });
+    return;
+  }
   // sound effects (equalizer / singer volume) can't reach Spotify's own player: with one switched on, the song plays through YouTube Music
   let spHere = isSp(id) && spCanStream();
   if (spHere && typeof fxWanted === "function" && fxWanted()) {

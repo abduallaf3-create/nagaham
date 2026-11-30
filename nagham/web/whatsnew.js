@@ -1,6 +1,11 @@
 "use strict";
 /* Nagham – "What's new": shown once after an update (the versions you skipped too), and from the menu under your name. */
 const CHANGELOG = [
+  { v: "4.3.0", items: [
+    "📖 كتب صوتية: صفحة جديدة (Audiobooks) فيها آلاف الكتب المجانية من LibriVox — روايات وقصص وتاريخ وشعر، وفيها قسم عربي",
+    "كل كتاب يتذكر وين وقفت، وتكمل من نفس الفصل ونفس الثانية",
+    "سرعة القراءة للكتب من 0.75× إلى 2× (الأغاني تبقى على سرعتها العادية)",
+  ] },
   { v: "4.2.0", items: [
     "شاشة الكلمات صار فيها 5 أشكال تختار منها فوق: 3D Float و Vinyl (الغلاف أسطوانة تدور) و Spotlight (الكلمات كبيرة بالنص) و Cinema (سطر واحد مثل الترجمة) و Classic",
     "الأنميشن صار له 3 مستويات: خفيف و متوسط و قوي (Settings ← Appearance & Themes ← Animations)",
