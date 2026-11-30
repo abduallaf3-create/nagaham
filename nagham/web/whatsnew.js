@@ -1,6 +1,9 @@
 "use strict";
 /* Nagham – "What's new": shown once after an update (the versions you skipped too), and from the menu under your name. */
 const CHANGELOG = [
+  { v: "4.1.5", items: [
+    "made by hoj2el ✨ — تحت في جنب التطبيق",
+  ] },
   { v: "4.1.4", items: [
     "شكل جديد للكلمات: غلاف الأغنية يطفو بشكل ثلاثي الأبعاد على اليسار، والكلمات على اليمين — السطر اللي ينغنى واضح وكبير، والباقي ضبابي",
     "المشغّل يرتاح وانت تقرا الكلمات: الأزرار تختفي بعد 3 ثواني، وترجع أول ما تحرك الماوس",
