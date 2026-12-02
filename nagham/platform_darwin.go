@@ -25,7 +25,7 @@ func openExternal(u string) { exec.Command("open", u).Start() }
 
 // the Mac's own "choose a folder" window
 func pickFolder() (string, error) {
-	out, err := exec.Command("osascript", "-e", `POSIX path of (choose folder with prompt "Choose your music folder")`).Output()
+	out, err := exec.Command("osascript", "-e", `POSIX path of (choose folder with prompt "Choose a folder for Nagham")`).Output()
 	if err != nil {
 		return "", errors.New("no folder chosen")
 	}

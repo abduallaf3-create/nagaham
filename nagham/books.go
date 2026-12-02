@@ -46,15 +46,21 @@ func (t iaText) first() string {
 }
 
 type Book struct {
-	ID        string   `json:"id"`
-	Title     string   `json:"title"`
-	Author    string   `json:"author"`
-	Cover     string   `json:"cover"`
-	Language  string   `json:"language,omitempty"`
-	Runtime   string   `json:"runtime,omitempty"`
-	Downloads int      `json:"downloads,omitempty"`
-	About     string   `json:"about,omitempty"`
-	Chapters  []BookCh `json:"chapters,omitempty"`
+	ID        string     `json:"id"`
+	Title     string     `json:"title"`
+	Author    string     `json:"author"`
+	Cover     string     `json:"cover"`
+	Language  string     `json:"language,omitempty"`
+	Runtime   string     `json:"runtime,omitempty"`
+	Downloads int        `json:"downloads,omitempty"`
+	About     string     `json:"about,omitempty"`
+	Chapters  []BookCh   `json:"chapters,omitempty"`
+	Marks     []BookMark `json:"marks,omitempty"` // one-file books: where each chapter starts
+	Mine      bool       `json:"mine,omitempty"`  // kept on this computer
+}
+type BookMark struct {
+	Title string  `json:"title"`
+	At    float64 `json:"at"`
 }
 type BookCh struct {
 	ID       string  `json:"id"` // "bk:<identifier>/<file>"
@@ -160,6 +166,9 @@ func bookInfo(w http.ResponseWriter, r *http.Request) {
 var bkID = regexp.MustCompile(`^[A-Za-z0-9._-]{3,120}$`)
 
 func loadBook(id string) (Book, error) {
+	if mb := myBook(id); mb != nil {
+		return mb.view(), nil
+	}
 	if !bkID.MatchString(id) {
 		return Book{}, fmt.Errorf("bad book id")
 	}

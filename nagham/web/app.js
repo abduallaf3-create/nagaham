@@ -21,7 +21,7 @@ function render(keepScroll) {
   tables = {}; sel = { key: null, ids: new Set(), last: null };
   $("#back").disabled = nav.idx <= 0;
   $("#fwd").disabled = nav.idx >= nav.stack.length - 1;
-  const navKey = { album: "library", artist: "library", songs: "library", albums: "library", artists: "library", liked: "library", playlist: "library", themes: "settings", themeEdit: "settings", oalbum: "search", oartist: "search", oartistall: "search", discover: "home", spplaylist: "library", spalbum: "search", spartist: "search", spliked: "library", spotify: "settings", ytplaylist: "library", ytliked: "library", friend: "friends", book: "books" }[view] ?? view;
+  const navKey = { album: "library", artist: "library", songs: "library", albums: "library", artists: "library", liked: "library", playlist: "library", themes: "settings", themeEdit: "settings", oalbum: "search", oartist: "search", oartistall: "search", discover: "home", spplaylist: "library", spalbum: "search", spartist: "search", spliked: "library", spotify: "settings", ytplaylist: "library", ytliked: "library", friend: "friends", book: "books", mybooks: "mybooks" }[view] ?? view;
   $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === navKey));
   const alias = { songs: ["library", "songs"], albums: ["library", "albums"], artists: ["library", "artists"], themes: ["settings", "appearance"] }[view];
   if (alias) { nav.stack[nav.idx] = { view: alias[0], arg: alias[1] }; return render(keepScroll); }
@@ -1347,6 +1347,7 @@ fetch("/api/ping").catch(() => {});
   if (!settings.light3190) { settings.light3190 = true; if (!settings.perf || settings.perf === "auto") settings.perf = "on"; saveUser(); } // 3.19.0: light by default
   { const m = perfSetting(), lite = m === "light" || (m === "auto" && settings.liteAuto), b = document.body.classList;
     b.toggle("lite", lite); b.toggle("perf-med", !lite && (m === "medium" || m === "auto")); b.toggle("perf-strong", !lite && m === "strong"); }
+  if (typeof applyBooksMode === "function") applyBooksMode();
   applyTheme(currentTheme());
   renderVol(); renderPP(); renderModes();
   go("home");

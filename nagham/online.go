@@ -599,6 +599,12 @@ func streamHandler(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if parts[0] == "bk" { // a book on this computer plays from the disk
+		if p := myBookFile(parts[1]); p != "" {
+			http.ServeFile(w, r, p)
+			return
+		}
+	}
 	_, u, err := resolveTrack(parts[0], parts[1], country(r))
 	if u == "" {
 		msg := "unavailable"

@@ -126,7 +126,7 @@ func pickFolder() (string, error) {
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $f = New-Object System.Windows.Forms.Form -Property @{TopMost=$true; ShowInTaskbar=$false}
 $d = New-Object System.Windows.Forms.FolderBrowserDialog
-$d.Description = 'Choose a folder with your music - Nagham'
+$d.Description = 'Choose a folder - Nagham'
 $d.ShowNewFolderButton = $false
 if ($d.ShowDialog($f) -eq 'OK') { $d.SelectedPath }`
 	out, err := hidden(exec.Command("powershell.exe", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", ps)).Output()
