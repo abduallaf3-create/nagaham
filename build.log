@@ -1,0 +1,19 @@
+== Nagham server (Go) 4.5.0
+== Nagham window (Swift)
+== Icon
+== Sign (ad-hoc: needed for Apple chips) and pack
+Architectures in the fat file: /Users/runner/work/nagaham/nagaham/mac/build/Nagham.app/Contents/MacOS/Nagham are: x86_64 arm64 
+Architectures in the fat file: /Users/runner/work/nagaham/nagaham/mac/build/Nagham.app/Contents/MacOS/nagham-server are: x86_64 arm64 
+== Installer (.dmg): open it, drag Nagham into Applications
+created: /Users/runner/work/nagaham/nagaham/mac/build/Nagham-mac-4.5.0.dmg
+total 71144
+drwxr-xr-x  10 runner  staff       320 Dec  2 20:24 .
+drwxr-xr-x   7 runner  staff       224 Dec  2 20:23 ..
+-rwxr-xr-x   1 runner  staff    272904 Dec  2 20:24 app-arm64
+-rwxr-xr-x   1 runner  staff    260216 Dec  2 20:24 app-x86_64
+drwxr-xr-x  12 runner  staff       384 Dec  2 20:24 AppIcon.iconset
+-rw-r--r--@  1 runner  staff  10752810 Dec  2 20:24 Nagham-mac-4.5.0.dmg
+-rw-r--r--   1 runner  staff   8155295 Dec  2 20:24 Nagham-mac-4.5.0.zip
+drwxr-xr-x   3 runner  staff        96 Dec  2 20:23 Nagham.app
+-rwxr-xr-x   1 runner  staff   8572592 Dec  2 20:23 server-amd64
+-rwxr-xr-x   1 runner  staff   8144066 Dec  2 20:23 server-arm64

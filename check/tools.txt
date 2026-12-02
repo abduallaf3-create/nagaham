@@ -1,0 +1,10 @@
+total 668808
+drwxr-xr-x  7 runner  staff       224 Dec  2 20:25 .
+drwxr-xr-x  9 runner  staff       288 Dec  2 20:25 ..
+-rwxr-xr-x  1 runner  staff  98799200 Dec  2 20:24 deno
+-rwxr-xr-x  1 runner  staff  95329264 Dec  2 20:24 ffmpeg
+-rwxr-xr-x  1 runner  staff  95121072 Dec  2 20:24 ffprobe
+-rwxr-xr-x  1 runner  staff  37478576 Dec  2 20:24 yt-dlp
+-rw-r--r--  1 runner  staff        20 Dec  2 20:25 yt-dlp.updated
+ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers
+2026.11.23
