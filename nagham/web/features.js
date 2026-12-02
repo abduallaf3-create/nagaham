@@ -301,7 +301,10 @@ setInterval(() => {
   PLAY.ms += 1000;
   const st = settings.stats || (settings.stats = {});
   const m = st[monthKey()] || (st[monthKey()] = { ms: 0, songs: {}, artists: {}, hours: Array(24).fill(0) });
-  m.ms += 1000; m.hours[new Date().getHours()] += 1000;
+  const now = new Date(), day = now.getDate();
+  if (t.book) { m.books = (m.books || 0) + 1000; if (++statsDirty >= 30) { statsDirty = 0; saveUser(); } return; } // audiobooks count apart from music
+  m.ms += 1000; m.hours[now.getHours()] += 1000;
+  (m.days ||= {})[day] = (m.days[day] || 0) + 1000;
   const s = m.songs[t.id] || (m.songs[t.id] = { n: 0, ms: 0 });
   Object.assign(s, { title: t.title, artist: t.artist, cover: coverOf(t.id, true) || "" }); s.ms += 1000;
   const artist = (t.artist || "Unknown").split(",")[0].trim();

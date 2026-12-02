@@ -257,7 +257,7 @@ const VIEWS = {
     for (const a of [...lib.albums].sort((x, y) => y.added - x.added)) if (quick.length < 8 && !quick.some(q => q.type === "album" && q.id === a.id)) quick.push({ type: "album", id: a.id });
     const goKey = q => q.type === "liked" ? "liked" : q.type + ":" + q.id;
     let out = `<div class="pad fade-in">
-      <h1 class="greet">${greet}</h1>
+      <h1 class="greet">${greet}</h1>${typeof recapBannerHTML === "function" ? recapBannerHTML() : ""}
       <div class="quick">${quick.map(q => `<div class="qt" data-go="${esc(goKey(q))}"><div class="art">${ctxArt(q.type, q.id, q.cover)}</div><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:58px">${esc(ctxName(q.type, q.id) || q.name)}</span><button class="play-big" data-playctx="${esc(q.type + ":" + q.id)}">${IC.play}</button></div>`).join("")}</div>`;
     const recent = ctxTracks("recent").slice(0, 20);
     if (recent.length) { setList("recent", recent, { type: "recent", id: "", name: "Recently played" }); out += `<h2 class="sec">Recently played</h2><div class="row-scroll">${recent.map((id, i) => songTile(id, "recent", i)).join("")}</div>`; }
