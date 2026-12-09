@@ -1,0 +1,2 @@
+# Nagham ban list: one device code per line. Banned computers can't use Nagham.
+admin: SNJB-PWIS
