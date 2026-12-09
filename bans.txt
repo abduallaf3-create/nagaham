@@ -1,3 +1,4 @@
 # Nagham ban list: one device code per line. Banned computers can't use Nagham.
 contact: https://discord.gg/tnezpEet2Z
 admin: SNJB-PWIS
+ABDU-LLAH  # abdullah
