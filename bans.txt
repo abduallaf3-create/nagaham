@@ -1,3 +1,4 @@
 # Nagham ban list: one device code per line. Banned computers can't use Nagham.
+report: n1.BhUTGBJX7ZgWDAMMHQYX7NRdXR1XHghIHwQPqtgdDgNAQ0FL84UHAAUAWVlVUVFa-odGUl8pGSMGuPZ-dVdUPg4GCVE0ncMmDDE5IURFivp_clRxNCZXOhUfl_AGJjomED87s5pob2FdGjdTIVMirYYTN0EIOBscgw
 contact: https://discord.gg/tnezpEet2Z
 admin: SNJB-PWIS
