@@ -1,0 +1,20 @@
+[
+ {
+  "tag": "mac-v4.9.0",
+  "name": "Nagham Mac 4.9.0",
+  "latest": false,
+  "files": [
+   "files/Nagham-mac-4.9.0.dmg"
+  ],
+  "notes": "📨 Report a problem يرسل البلاغ لفريق نغم في الديسكورد على طول — تكتب وش صار وتضغط Send (القائمة ← Report a problem)"
+ },
+ {
+  "tag": "v4.9.0",
+  "name": "Nagham 4.9.0",
+  "latest": true,
+  "files": [
+   "files/NaghamSetup-4.9.0.exe"
+  ],
+  "notes": "📨 Report a problem يرسل البلاغ لفريق نغم في الديسكورد على طول — تكتب وش صار وتضغط Send (القائمة ← Report a problem)"
+ }
+]

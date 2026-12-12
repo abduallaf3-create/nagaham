@@ -1,0 +1,30 @@
+name: Publish Nagham release
+# Pushing this "publish" branch (release.json + files/) creates the releases on main, in the order listed.
+on:
+  push:
+    branches: [publish]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          n=$(jq length release.json)
+          for i in $(seq 0 $((n-1))); do
+            tag=$(jq -r ".[$i].tag" release.json); name=$(jq -r ".[$i].name" release.json)
+            latest=$(jq -r ".[$i].latest" release.json); jq -r ".[$i].notes" release.json > notes.txt
+            mapfile -t files < <(jq -r ".[$i].files[]" release.json)
+            if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$tag" "${files[@]}" --clobber -R "$GITHUB_REPOSITORY"
+            else
+              gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --target main --title "$name" --notes-file notes.txt --latest="$latest"
+            fi
+            sleep 3
+          done
